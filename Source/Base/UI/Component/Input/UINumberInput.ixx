@@ -9,7 +9,7 @@ import fab.TextSupplier;
 import fab.TextDrawable;
 import fab.UIButton;
 import fab.UIInteractable;
-import sdl.SDLHelpers; 
+import sdl.SDLHelpers;
 import fab.BatchRenderPass;
 import sdl.SDLRunner;
 import std;
@@ -17,13 +17,15 @@ import std;
 namespace fab {
 	export class UINumberInput : public UIInteractable, public TextSupplier {
 	public:
-		UINumberInput(FWindow& window, uptr<Hitbox>&& hb, int limMin, int limMax, IDrawable& image, IDrawable& arrow, FFont& textFont) : 
-			TextSupplier(window, textFont), UIInteractable(window, move(hb), image), limMin(limMin), limMax(limMax), arrow(arrow) {
+		UINumberInput(FWindow& window, uptr<Hitbox>&& hb, int limMin, int limMax, IDrawable& image, IDrawable& arrow, FFont& textFont) :
+			UIInteractable(window, move(hb), image), TextSupplier(window, textFont), limMax(limMax), limMin(limMin), arrow(arrow) {
 			initCaret(this->hb->x, this->hb->y);
 			UINumberInput::onSizeUpdated();
 		}
+
 		UINumberInput(FWindow& window, uptr<Hitbox>&& hb, int limMin, int limMax, IDrawable& image) :
 			UINumberInput(window, move(hb), limMin, limMax, image, window.props.defaultArrow(), window.props.fontRegular()) {}
+
 		UINumberInput(FWindow& window, uptr<Hitbox>&& hb, int limMin = 0, int limMax = std::numeric_limits<int>::max()) :
 			UINumberInput(window, move(hb), limMin, limMax, window.props.defaultPanel(), window.props.defaultArrow(), window.props.fontRegular()) {}
 
@@ -36,18 +38,22 @@ namespace fab {
 		void commit(int num);
 		virtual UINumberInput& setLimits(int limMin, int limMax);
 		virtual UINumberInput& setValue(int num);
-		virtual void onSizeUpdated() override;
-		virtual void refreshDimensions() override;
-		virtual void renderImpl(BatchRenderPass& rp) override;
-		virtual void updateImpl() override;
+		void onSizeUpdated() override;
+		void refreshDimensions() override;
+		void renderImpl(BatchRenderPass& rp) override;
+		void updateImpl() override;
 	protected:
 		int limMax = std::numeric_limits<int>::max();
 		int limMin = 0;
 
-		inline float getBasePosX() final override { return this->hb->x; }
-		inline float getBasePosY() final override { return this->hb->y; }
-		inline strv getSourceText() final override { return futil::toString(val); }
-		inline void doOnComplete(int val) { if (onComplete) onComplete(val); }
+		inline float getBasePosX() final { return this->hb->x; }
+		inline float getBasePosY() final { return this->hb->y; }
+		inline strv getSourceText() final { return futil::toString(val); }
+
+		inline void doOnComplete(int val) {
+			if (onComplete)
+				onComplete(val);
+		}
 
 		virtual void commitInternal();
 		void clickLeftEvent() override;
@@ -68,15 +74,13 @@ namespace fab {
 	};
 
 	// Commits the number restrained to the limits and invokes the completion callback
-	void UINumberInput::commit(int num)
-	{
+	void UINumberInput::commit(int num) {
 		setValue(num);
 		doOnComplete(num);
 	}
 
 	// Sets the limits to constrain inputted values
-	UINumberInput& UINumberInput::setLimits(int limMin, int limMax)
-	{
+	UINumberInput& UINumberInput::setLimits(int limMin, int limMax) {
 		this->limMin = limMin;
 		this->limMax = limMax;
 		if (val < limMin || val > limMax) {
@@ -85,19 +89,16 @@ namespace fab {
 		return *this;
 	}
 
-	void UINumberInput::onSizeUpdated()
-	{
+	void UINumberInput::onSizeUpdated() {
 		moreRect.w = moreRect.h = lessRect.w = lessRect.h = hb->h / 2;
 	}
 
-	void UINumberInput::refreshDimensions()
-	{
+	void UINumberInput::refreshDimensions() {
 		UIInteractable::refreshDimensions();
 		buffer.reload();
 	}
 
-	void UINumberInput::renderImpl(BatchRenderPass& rp)
-	{
+	void UINumberInput::renderImpl(BatchRenderPass& rp) {
 		UIInteractable::renderImpl(rp);
 		buffer.drawFull(rp, hb->x + win.renderScale(24), hb->y + hb->h * 0.25f);
 		arrow.draw(rp, lessRect);
@@ -108,16 +109,14 @@ namespace fab {
 	}
 
 	// Sets the number restrained to the limits WITHOUT invoking the completion callback
-	UINumberInput& UINumberInput::setValue(int num)
-	{
+	UINumberInput& UINumberInput::setValue(int num) {
 		valTemp = val = std::clamp(num, limMin, limMax);
 		buffer.setText(std::to_string(num));
 		return *this;
 	}
 
 	// When clicking outside of the text input, commit whatever is in the input
-	void UINumberInput::updateImpl()
-	{
+	void UINumberInput::updateImpl() {
 		UIInteractable::updateImpl();
 		moreRect.x = lessRect.x = hb->x + hb->w - moreRect.w;
 		moreRect.y = hb->y;
@@ -129,8 +128,7 @@ namespace fab {
 	}
 
 	// When clicked while not focused, start the text input
-	void UINumberInput::clickLeftEvent()
-	{
+	void UINumberInput::clickLeftEvent() {
 		if (!sdl::runner::keyboardInputActive()) {
 			if (sdl::runner::mouseIsHovering(lessRect)) {
 				commit(val - interval);
@@ -151,8 +149,7 @@ namespace fab {
 	}
 
 	// Updates the display text and invokes the buffer change callback
-	void UINumberInput::onBufferUpdated()
-	{
+	void UINumberInput::onBufferUpdated() {
 		try {
 			if (buffer.empty()) {
 				valTemp = std::max(0, limMin);
@@ -175,8 +172,7 @@ namespace fab {
 		Arrow up increments by interval
 		Arrow down decrements by interval
 	*/
-	void UINumberInput::onKeyPress(int32 c)
-	{
+	void UINumberInput::onKeyPress(int32 c) {
 		switch (c) {
 		case sdl::KEY_ENTER:
 		case sdl::KEY_RETURN:
@@ -195,8 +191,7 @@ namespace fab {
 	}
 
 	// Typing only adds numeric characters to the buffer
-	void UINumberInput::onTextInput(const char* text)
-	{
+	void UINumberInput::onTextInput(const char* text) {
 		if (bufferPos <= buffer.getTextLen() && futil::isNumeric(text)) {
 			buffer.textInsert(bufferPos, text);
 			bufferPos += std::strlen(text);
@@ -205,18 +200,16 @@ namespace fab {
 		}
 	}
 
-	void UINumberInput::commitInternal()
-	{
+	void UINumberInput::commitInternal() {
 		val = valTemp;
 		if (onComplete) {
 			onComplete(val);
 		}
 	}
 
-	void UINumberInput::modifyDuringInput(int val)
-	{
+	void UINumberInput::modifyDuringInput(int val) {
 		valTemp = std::clamp(val, limMin, limMax);
-		buffer.set(std::to_string(valTemp), sdl::COLOR_LIME);
+		buffer.set(std::to_string(valTemp), sdl::COLOR_LIME).reload();
 		if (onBufferUpdateCallback) {
 			onBufferUpdateCallback(valTemp);
 		}

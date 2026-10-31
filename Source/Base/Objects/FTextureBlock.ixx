@@ -19,18 +19,18 @@ namespace fab {
 
 		class Item : public ILoadable {
 		public:
-			Item(FTextureBlock& source) : source(source) {}
-			Item(Item&& other) noexcept : source(other.source), index(other.index) {}
+			Item(FTextureBlock& source) : index(source.freeIndex), source(source) {}
+			Item(Item&& other) noexcept : index(other.index), source(other.source) {}
 			~Item() override = default;
 
 			operator bool() const { return loaded(); }
 
 			inline bool loaded() const { return source && index > -1; }
-			inline bool reupload(SDL_GPUCopyPass* copyPass, sdl::Surface* surface) const { return source.reuploadSurface(copyPass, this, surface); }
+			inline int uploadSurface(SDL_GPUCopyPass* copyPass, sdl::Surface* surface) const { return source.uploadSurface(copyPass, surface, index); }
 			inline void release() const { return source.release(this); }
 		protected:
+			const int index;
 			FTextureBlock& source;
-			mutable int index = -1;
 			friend FTextureBlock;
 		};
 
@@ -55,8 +55,8 @@ namespace fab {
 		inline int getWidth() const { return texW; }
 		inline int getMaxLength() const { return loadables.size(); }
 
-		bool reuploadSurface(SDL_GPUCopyPass* copyPass, const FTextureBlock::Item* loadable, sdl::Surface* surface) const;
-		template <c_ext<FTextureBlock::Item> T> T& create(const strv& key);
+		template <c_ext<FTextureBlock::Item> T, typename... Args> requires std::constructible_from<T, FTextureBlock&, Args&&...>
+		T& create(Args&&... args);
 		void dispose() override;
 		void release(const FTextureBlock::Item* loadable) const;
 		void reload() const override;
@@ -67,7 +67,6 @@ namespace fab {
 		const int texH = 0;
 		const int texW = 0;
 
-		bool reserve(SDL_GPUCopyPass* copyPass, const FTextureBlock::Item* loadable, sdl::Surface* surface) const;
 		int uploadSurface(SDL_GPUCopyPass* copyPass, sdl::Surface* surface) const;
 		int uploadSurface(SDL_GPUCopyPass* copyPass, sdl::Surface* surface, int index) const;
 	private:
@@ -96,36 +95,12 @@ namespace fab {
 			sdl::logError("Mismatched dimensions for texture array: %d x %d. Expected %d x %d", w, h, texW, texH);
 			return -1;
 		}
-		if (index >= loadables.size()) {
+		if (index >= loadables.size() || index < 0) {
 			sdl::logError("Index %d is beyond length limit for texture array: %d", index, loadables.size());
 			return -1;
 		}
 		sdl::runner::uploadTextureForArray(copyPass, surface, texture, textureTransferBuffer, index);
 		return index;
-	}
-
-	bool FTextureBlock::reserve(SDL_GPUCopyPass* copyPass, const FTextureBlock::Item* loadable, sdl::Surface* surface) const {
-		if (!loadable || &loadable->source != this) {
-			return false;
-		}
-		int res = uploadSurface(copyPass, surface);
-		if (res >= 0) {
-			loadable->index = res;
-			return true;
-		}
-		return false;
-	}
-
-	bool FTextureBlock::reuploadSurface(SDL_GPUCopyPass* copyPass, const FTextureBlock::Item* loadable, sdl::Surface* surface) const {
-		if (!loadable || &loadable->source != this) {
-			return false;
-		}
-		int ind = loadable->index;
-		if (ind < 0) {
-			return reserve(copyPass, loadable, surface);
-		}
-		int res = uploadSurface(copyPass, surface, ind);
-		return res >= 0;
 	}
 
 	void FTextureBlock::dispose() {
@@ -141,7 +116,9 @@ namespace fab {
 		freeIndex = 0;
 	}
 
-	/* Frees up an item's hold on a particular slot in this block to be able to be taken by other items */
+	/* Releases an item from a particular slot in this block
+	 * Note that said item will become invalid after this operation
+	 * */
 	void FTextureBlock::release(const FTextureBlock::Item* loadable) const {
 		if (loadable) {
 			int index = loadable->index;
@@ -150,7 +127,6 @@ namespace fab {
 				if (index < freeIndex) {
 					freeIndex = index;
 				}
-				loadable->index = -1;
 			}
 			else {
 				sdl::logError("Tried to release loadable with out-of-bound index for texture array at index %d", index);
@@ -198,13 +174,14 @@ namespace fab {
 		sdl::logCritical("Create texture array of size %d", texW * texH * 4);
 	}
 
-	template <c_ext<FTextureBlock::Item> T> T& FTextureBlock::create(const strv& key) {
+	// TODO take in any args required by T instead of forcing key
+	template <c_ext<FTextureBlock::Item> T, typename... Args> requires std::constructible_from<T, FTextureBlock&, Args&&...>
+	T& FTextureBlock::create(Args&&... args) {
 		if (freeIndex >= loadables.size()) {
 			resize(loadables.size() * 2); // TODO have a better way to resize, watch for failures
 		}
-		loadables[freeIndex] = make_unique<T>(*this, key);
+		loadables[freeIndex] = make_unique<T>(*this, forward<Args>(args)...);
 		T& item = static_cast<T&>(*loadables[freeIndex]);
-		item.index = freeIndex;
 		freeIndex += 1;
 		return item;
 	}

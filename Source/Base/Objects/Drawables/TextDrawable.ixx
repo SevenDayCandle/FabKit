@@ -10,6 +10,7 @@ import fab.IDrawable;
 import fab.BatchRenderPass;
 import sdl.SDLHelpers;
 import sdl.SDLRunner;
+import std;
 
 // TODO completely redo
 /* Represents text to be rendered on the screen */
@@ -17,23 +18,37 @@ namespace fab {
 	export class TextDrawable : public IDrawable {
 	public:
 		struct Props {
-			FFont* font;
-			int textW = 0;
+			FFont& font;
+			int wrapW = 0;
 			str text = "";
 			sdl::Color color = sdl::COLOR_STANDARD;
 			sdl::Color colorOutline = sdl::COLOR_BLACK;
 		};
 
-		TextDrawable(FFont& font, strv text = "", float w = 0, sdl::Color color = sdl::COLOR_STANDARD, sdl::Color colorOutline = sdl::COLOR_BLACK) : font(&font), textW(w), text(text), color(color), colorOutline(colorOutline) {
+		struct SetProps {
+			FFont* font;
+			opt<int> wrapW;
+			opt<str> text;
+			opt<sdl::Color> color;
+			opt<sdl::Color> colorOutline;
+		};
+
+		TextDrawable(FFont& font, strv text = "", float w = 0, sdl::Color color = sdl::COLOR_STANDARD, sdl::Color colorOutline = sdl::COLOR_BLACK) : font(&font), wrapW(w), text(text), color(color), colorOutline(colorOutline) {
+			TextDrawable::reload();
+		}
+
+		TextDrawable(const Props& props) : font(&props.font), wrapW(props.wrapW), text(props.text), color(props.color), colorOutline(props.colorOutline) {
 			TextDrawable::reload();
 		}
 
 		TextDrawable(const TextDrawable&) = delete;
-		TextDrawable(TextDrawable&& other) noexcept : font(other.font), textW(other.textW), text(other.text), color(other.color), colorOutline(other.colorOutline) {}
+		TextDrawable(TextDrawable&& other) noexcept : font(other.font), sequence(other.sequence), textObj(other.textObj), wrapW(other.wrapW), text(other.text), color(other.color), colorOutline(other.colorOutline) {}
 		~TextDrawable() override { TextDrawable::dispose(); };
 
 		inline bool empty() const { return text.empty(); }
 		inline bool loaded() const { return textObj; }
+		inline float getHeight() const override { return textH; }
+		inline float getWidth() const override { return textW; }
 		inline FFont* getFont() const { return font; }
 		inline str::const_iterator getTextBegin() const { return text.begin(); }
 		inline str::const_iterator getTextEnd() const { return text.end(); }
@@ -42,23 +57,24 @@ namespace fab {
 
 		void dispose() override;
 		void reload() const override;
+		TextDrawable& set(const SetProps& props);
 		TextDrawable& set(strv text, sdl::Color color);
-		TextDrawable& set(strv text, sdl::Color color, sdl::Color colorOutline);
-		TextDrawable& set(strv text, sdl::Color color, sdl::Color colorOutline, FFont& font);
 		TextDrawable& setColor(sdl::Color color);
 		TextDrawable& setColorOutline(sdl::Color colorOutline);
 		TextDrawable& setFont(FFont& font);
 		TextDrawable& setText(strv text);
-		TextDrawable& setWidth(float w);
+		TextDrawable& setWrapWidth(float w);
 		TextDrawable& textErase(size_t pos, size_t count);
 		TextDrawable& textInsert(size_t pos, const char* text);
 
 		void drawCentered(BatchRenderPass& rp, float tX, float tY, float w, float h, float scX, float scY, float rotZ, const sdl::Color* tint, sdl::RenderMode pipeline) override;
 	private:
 		FFont* font;
-		int textW = 0;
+		mutable int textH = 0;
+		mutable int textW = 0;
 		mutable ::TTF_GPUAtlasDrawSequence* sequence = nullptr;
 		mutable ::TTF_Text* textObj = nullptr;
+		int wrapW = 0;
 		str text;
 		sdl::Color color = sdl::COLOR_STANDARD;
 		sdl::Color colorOutline = sdl::COLOR_BLACK;
@@ -72,6 +88,9 @@ namespace fab {
 	}
 
 	void TextDrawable::drawCentered(BatchRenderPass& rp, float tX, float tY, float w, float h, float scX, float scY, float rotZ, const sdl::Color* tint, sdl::RenderMode pipeline) {
+		float glyphScaleX = scX * w / textW;
+		float glyphScaleY = scY * h / textH;
+
 		rp.setPipeline(sdl::runner::pipelineForMode(pipeline));
 
 		// TODO account for shadows
@@ -86,8 +105,24 @@ namespace fab {
 			*/
 			for (int i = 0; i < cur->num_vertices; i += 4) {
 				int br = i + 2;
+				float cX = 0.5 * (glyphScaleX * (xy[i].x + xy[br].x) - textW);
+				float cY = 0.5 * (-glyphScaleY * (xy[i].y + xy[br].y) - textH);
+
+				float finalTX, finalTY;
+				if (rotZ != 0) {
+					float cosZ = std::cos(rotZ);
+					float sinZ = std::sin(rotZ);
+
+					finalTX = tX + cX * cosZ + cY * cosZ;
+					finalTY = tY - cX * sinZ + cY * sinZ;
+				}
+				else {
+					finalTX = tX + cX;
+					finalTY = tY + cY;
+				}
+
 				rp.pushVertexData({
-					.transform = BatchRenderPass::makeTransform(tX + scX * xy[i].x, tY + scY * xy[i].y, scX * (xy[br].x - xy[i].x), scY * (xy[br].y - xy[i].y), rotZ),
+					.transform = BatchRenderPass::makeTransform(finalTX, finalTY, glyphScaleX * (xy[br].x - xy[i].x), glyphScaleY * (xy[br].y - xy[i].y), rotZ),
 					.color = *tint,
 					.coord = BatchRenderPass::makeCoord(uv[i].x, uv[i].y, uv[br].x, uv[br].y),
 					.texInd = 0,
@@ -101,31 +136,37 @@ namespace fab {
 			TTF_DestroyText(textObj);
 		}
 		textObj = font->createText(text);
-		sequence = TTF_GetGPUTextDrawData(textObj);
+		if (TTF_SetTextWrapWidth(textObj, wrapW)) {
+			sequence = TTF_GetGPUTextDrawData(textObj);
+			if (!TTF_GetTextSize(textObj, &textW, &textH)) {
+				sdl::logError("Failed to read text: %s", sdl::getError());
+				textH = textW = 0;
+			}
+		}
+	}
+
+	TextDrawable& TextDrawable::set(const SetProps& props) {
+		if (props.text.has_value()) {
+			this->text = props.text.value();
+		}
+		if (props.color.has_value()) {
+			this->color = props.color.value();
+		}
+		if (props.colorOutline.has_value()) {
+			this->colorOutline = props.colorOutline.value();
+		}
+		if (props.wrapW.has_value()) {
+			this->wrapW = props.wrapW.value();
+		}
+		if (props.font) {
+			this->font = props.font;
+		}
+		return *this;
 	}
 
 	TextDrawable& TextDrawable::set(strv text, sdl::Color color) {
 		this->text = text;
 		this->color = color;
-		reload();
-		return *this;
-	}
-
-
-	TextDrawable& TextDrawable::set(strv text, sdl::Color color, sdl::Color colorOutline) {
-		this->text = text;
-		this->color = color;
-		this->colorOutline = colorOutline;
-		reload();
-		return *this;
-	}
-
-	TextDrawable& TextDrawable::set(strv text, sdl::Color color, sdl::Color colorOutline, FFont& font) {
-		this->text = text;
-		this->color = color;
-		this->colorOutline = colorOutline;
-		this->font = &font;
-		reload();
 		return *this;
 	}
 
@@ -141,31 +182,26 @@ namespace fab {
 
 	TextDrawable& TextDrawable::setFont(FFont& font) {
 		this->font = &font;
-		reload();
 		return *this;
 	}
 
 	TextDrawable& TextDrawable::setText(strv text) {
 		this->text = text;
-		reload();
 		return *this;
 	}
 
-	TextDrawable& TextDrawable::setWidth(float w) {
-		this->textW = w;
-		reload();
+	TextDrawable& TextDrawable::setWrapWidth(float w) {
+		wrapW = w;
 		return *this;
 	}
 
 	TextDrawable& TextDrawable::textErase(size_t pos, size_t count) {
 		text.erase(pos, count);
-		reload();
 		return *this;
 	}
 
 	TextDrawable& TextDrawable::textInsert(size_t pos, const char* add) {
 		text.insert(pos, add);
-		reload();
 		return *this;
 	}
 }

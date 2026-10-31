@@ -20,7 +20,6 @@ namespace fab {
 		FTexture(FTextureBlock& source, strv path) : FTextureBlock::Item(source), path(path) {}
 		FTexture(const FTexture&) = delete;
 		FTexture(FTexture&& other) noexcept : FTextureBlock::Item(move(other)), path(other.path) {}
-		~FTexture() override { release(); }
 
 		inline float getHeight() const override { return source.getHeight(); }
 		inline float getWidth() const override { return source.getWidth(); }
@@ -63,12 +62,12 @@ namespace fab {
 
 	void FTexture::reload(::SDL_GPUCopyPass* copyPass, sdl::Surface* surface) const {
 		if (surface) {
-			reupload(copyPass, surface);
+			uploadSurface(copyPass, surface);
 			SDL_DestroySurface(surface);
 		}
 		else {
 			sdl::logError("Failed to load texture %s: %s", path.c_str(), sdl::getError());
-			release();
+			//release();
 		}
 	}
 }

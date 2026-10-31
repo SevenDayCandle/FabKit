@@ -140,14 +140,18 @@ namespace fab {
 		};
 	}
 
-	// Automatically set up a vertex buffer based on the provided center coordinates, sizes, and rotation
+	/* Automatically set up a vertex buffer based on the provided center coordinates, sizes, and rotation 
+	 * tx/ty: X/Y translation relative to the screen origin (the top left of the screen) of the center of the area to be rendered
+	 * sx/sy: Width/Height of the area to be rendered
+	 * rotZ: Rotation around the Z coordinate of the area to be rendered, in radians
+	 */
 	sdl::Matrix4x4 BatchRenderPass::makeTransform(float tX, float tY, float sX, float sY, float rotZ) {
 		float cosZ = std::cos(rotZ);
 		float sinZ = std::sin(rotZ);
 
 		return {
-			sX * cosZ, -sY * sinZ, 0, 0,
-			sX * sinZ, sY * cosZ, 0, 0,
+			sX * cosZ, -sX * sinZ, 0, 0,
+			sY * sinZ, sY * cosZ, 0, 0,
 			0, 0, 1, 0,
 			tX, tY, 0, 1
 		};

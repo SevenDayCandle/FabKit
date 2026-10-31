@@ -53,13 +53,13 @@ namespace fab {
 
 	// Resets buffer and releases text input
 	void TextSupplier::releaseBuffer() {
-		buffer.set(getSourceText(), sdl::COLOR_WHITE);
+		buffer.set(getSourceText(), sdl::COLOR_WHITE).reload();
 		fwindow.keyboardInputStopRequest(this);
 	}
 
 	void TextSupplier::start() {
 		fwindow.keyboardInputStart(this);
-		buffer.set(getSourceText(), sdl::COLOR_LIME);
+		buffer.set(getSourceText(), sdl::COLOR_LIME).reload();
 		bufferPos = buffer.getTextLen();
 		updateCaretPos();
 	}

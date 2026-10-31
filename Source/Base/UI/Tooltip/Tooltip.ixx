@@ -6,7 +6,7 @@ import fab.FUtil;
 import fab.GenericTip;
 import fab.IDrawable;
 import fab.TextDrawable;
-import sdl.SDLHelpers; 
+import sdl.SDLHelpers;
 import fab.BatchRenderPass;
 import std;
 
@@ -16,18 +16,18 @@ namespace fab {
 
 	export class Tooltip : public GenericTip {
 	public:
-		Tooltip(FWindow& window, strv text, FFont& font, float wOff, IDrawable& background) : GenericTip(window), background(background), wOff(wOff), text(font, text, getLimitWidth(wOff)) {}
+		Tooltip(FWindow& window, strv text, FFont& font, float wOff, IDrawable& background) : GenericTip(window), wOff(wOff), background(background), text(font, text, getLimitWidth(wOff)) {}
 		Tooltip(FWindow& window, strv text) : Tooltip(window, text, window.props.fontSmall(), DEFAULT_SIZE, window.props.defaultBackground()) {}
 
-		virtual ~Tooltip() override = default;
+		~Tooltip() override = default;
 
-		inline virtual float getHeight() const override { return h; }
-		inline virtual float getWidth() const override { return w; }
-		inline virtual void update() override {}
+		inline float getHeight() const override { return h; }
+		inline float getWidth() const override { return w; }
+		inline void update() override {}
 
-		virtual void open() override;
-		virtual void refreshDimensions() override;
-		virtual void render(BatchRenderPass& rp) override;
+		void open() override;
+		void refreshDimensions() override;
+		void render(BatchRenderPass& rp) override;
 	protected:
 		float h;
 		float w;
@@ -37,34 +37,30 @@ namespace fab {
 
 		inline int getLimitWidth(int w) const { return w - win.renderScale(PADDING * 2); }
 
-		virtual void updateBounds() override;
+		void updateBounds() override;
 	};
 
 	// When queued for rendering, create the text and bounding box if they don't exist
-	void Tooltip::open()
-	{
+	void Tooltip::open() {
 		if (!text.loaded()) {
 			text.reload();
 			updateBounds();
 		}
 	}
 
-	void Tooltip::refreshDimensions()
-	{
-		text.setWidth(getLimitWidth(wOff));
+	void Tooltip::refreshDimensions() {
+		text.setWrapWidth(getLimitWidth(wOff));
 		updateBounds();
 	}
 
-	void Tooltip::render(BatchRenderPass& rp)
-	{
+	void Tooltip::render(BatchRenderPass& rp) {
 		float off = win.renderScale(PADDING);
 		background.draw(rp, x, y, w, h);
 		text.drawFull(rp, x + off, y + off);
 	}
 
 	// Stretch the box background to fit the words in the tooltip
-	void Tooltip::updateBounds()
-	{
+	void Tooltip::updateBounds() {
 		w = win.renderScale(wOff);
 		h = text.getHeight() + win.renderScale(PADDING) * 2;
 	}

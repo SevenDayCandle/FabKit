@@ -48,7 +48,7 @@ namespace fab {
 		void dispose() override;
 		void reload() const override;
 	private:
-		mutable ::TTF_Font* font;
+		mutable ::TTF_Font* font = nullptr;
 		float globalScale = 1;
 		int outlineSize;
 		int shadowSize;

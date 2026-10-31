@@ -29,7 +29,7 @@ namespace fab {
 
 	void UILabel::refreshDimensions() {
 		UIBase::refreshDimensions();
-		text.setWidth(hb->w);
+		text.setWrapWidth(hb->w);
 	}
 
 	void UILabel::renderImpl(BatchRenderPass& rp) {

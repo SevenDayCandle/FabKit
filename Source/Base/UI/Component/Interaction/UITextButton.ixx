@@ -33,7 +33,7 @@ namespace fab {
 
 	void UITextButton::refreshDimensions() {
 		UIButton::refreshDimensions();
-		text.setWidth(hb->w);
+		text.setWrapWidth(hb->w);
 	}
 
 	void UITextButton::renderImpl(BatchRenderPass& rp) {

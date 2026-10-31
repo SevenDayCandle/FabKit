@@ -23,7 +23,7 @@ namespace fab {
 		void reload() const override;
 	private:
 		int index;
-		mutable ::MIX_Audio* sound;
+		mutable ::MIX_Audio* sound = nullptr;
 		str path;
 	};
 
