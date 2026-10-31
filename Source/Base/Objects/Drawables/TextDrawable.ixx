@@ -42,7 +42,7 @@ namespace fab {
 		}
 
 		TextDrawable(const TextDrawable&) = delete;
-		TextDrawable(TextDrawable&& other) noexcept : font(other.font), sequence(other.sequence), textObj(other.textObj), wrapW(other.wrapW), text(other.text), color(other.color), colorOutline(other.colorOutline) {}
+		TextDrawable(TextDrawable&& other) noexcept : font(other.font), sequence(std::exchange(other.sequence, nullptr)), textObj(std::exchange(other.textObj, nullptr)), wrapW(other.wrapW), text(other.text), color(other.color), colorOutline(other.colorOutline) {}
 		~TextDrawable() override { TextDrawable::dispose(); };
 
 		inline bool empty() const { return text.empty(); }

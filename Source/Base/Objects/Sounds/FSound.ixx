@@ -16,6 +16,7 @@ namespace fab {
 	public:
 		FSound(strv path, int index = sdl::runner::MIXER_SOUND) : index(index), path(path) {}
 		FSound(const FSound&) = delete;
+		FSound(FSound&& other) : index(other.index), sound(std::exchange(other.sound, nullptr)), path(other.path) {}
 		~FSound() override { FSound::dispose(); }
 
 		void dispose() override;
