@@ -10,9 +10,9 @@ import fab.ILoadable;
 import sdl.SDLHelpers;
 import fab.BatchRenderPass;
 import sdl.SDLRunner;
+import std;
 
 namespace fab {
-	// TODO switch to text engine
 	export class FFont : public ILoadable {
 	public:
 		struct Props {
@@ -25,6 +25,7 @@ namespace fab {
 		FFont(strv path, float scalar, int size, int outlineSize = 0, int shadowSize = 0) : globalScale(scalar), outlineSize(outlineSize), shadowSize(shadowSize), size(size), path(path) {}
 		FFont(strv path, const Props& props) : FFont(path, props.globalScale, props.size, props.outlineSize, props.shadowSize) {}
 		FFont(const FFont&) = delete;
+		FFont(FFont&& other) noexcept : font(std::exchange(other.font, nullptr)), globalScale(other.globalScale), outlineSize(other.outlineSize), shadowSize(other.shadowSize), size(other.size), path(other.path) {}
 
 		~FFont() override {
 			if (sdl::runner::enabled()) {

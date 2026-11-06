@@ -44,7 +44,7 @@ namespace fab {
 
 		inline float getBasePosX() final { return this->hb->x; }
 		inline float getBasePosY() final { return this->hb->y; }
-		inline strv getSourceText() final { return ""; } // Empty out the search area upon starting and clearing search
+		inline str getSourceText() final { return ""; } // Empty out the search area upon starting and clearing search
 
 		void onChangeItems() override;
 		void onSizeUpdated() override;

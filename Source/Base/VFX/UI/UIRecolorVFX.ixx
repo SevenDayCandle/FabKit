@@ -49,7 +49,7 @@ namespace fab {
 
 	bool UIRecolorVFX::tickUpdate() {
 		if (!token) {
-			dispose();
+			CallbackVFX::dispose();
 			return true;
 		}
 		return CallbackVFX::tickUpdate();

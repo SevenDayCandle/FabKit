@@ -120,20 +120,25 @@ namespace fab {
 	 * Note that said item will become invalid after this operation
 	 * */
 	void FTextureBlock::release(const FTextureBlock::Item* loadable) const {
-		if (loadable) {
-			int index = loadable->index;
-			if (index >= 0 && index < loadables.size()) {
-				loadables[index] = nullptr;
-				if (index < freeIndex) {
-					freeIndex = index;
-				}
-			}
-			else {
-				sdl::logError("Tried to release loadable with out-of-bound index for texture array at index %d", index);
+		if (!loadable) {
+			sdl::logError("Tried to release NULL for texture array");
+			return;
+		}
+
+		if (&loadable->source != this) {
+			sdl::logError("Tried to release loadable not belonging to this texture array");
+			return;
+		}
+
+		int index = loadable->index;
+		if (index >= 0 && index < loadables.size()) {
+			loadables[index] = nullptr;
+			if (index < freeIndex) {
+				freeIndex = index;
 			}
 		}
 		else {
-			sdl::logError("Tried to release NULL for texture array");
+			sdl::logError("Tried to release loadable with out-of-bound index for texture array at index %d", index);
 		}
 	}
 
@@ -183,6 +188,9 @@ namespace fab {
 		loadables[freeIndex] = make_unique<T>(*this, forward<Args>(args)...);
 		T& item = static_cast<T&>(*loadables[freeIndex]);
 		freeIndex += 1;
+		while (freeIndex < loadables.size() && loadables[freeIndex]) {
+			freeIndex += 1;
+		}
 		return item;
 	}
 }

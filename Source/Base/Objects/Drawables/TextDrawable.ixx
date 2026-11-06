@@ -58,7 +58,6 @@ namespace fab {
 		void dispose() override;
 		void reload() const override;
 		TextDrawable& set(const SetProps& props);
-		TextDrawable& set(strv text, sdl::Color color);
 		TextDrawable& setColor(sdl::Color color);
 		TextDrawable& setColorOutline(sdl::Color colorOutline);
 		TextDrawable& setFont(FFont& font);
@@ -84,6 +83,7 @@ namespace fab {
 		if (textObj) {
 			TTF_DestroyText(textObj);
 			textObj = nullptr;
+			sequence = nullptr;
 		}
 	}
 
@@ -143,6 +143,9 @@ namespace fab {
 				textH = textW = 0;
 			}
 		}
+		else {
+			sequence = nullptr;
+		}
 	}
 
 	TextDrawable& TextDrawable::set(const SetProps& props) {
@@ -161,12 +164,6 @@ namespace fab {
 		if (props.font) {
 			this->font = props.font;
 		}
-		return *this;
-	}
-
-	TextDrawable& TextDrawable::set(strv text, sdl::Color color) {
-		this->text = text;
-		this->color = color;
 		return *this;
 	}
 

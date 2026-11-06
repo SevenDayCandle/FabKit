@@ -8,7 +8,7 @@ import fab.IDrawable;
 import fab.TextSupplier;
 import fab.TextDrawable;
 import fab.UIInteractable;
-import sdl.SDLHelpers; 
+import sdl.SDLHelpers;
 import fab.BatchRenderPass;
 import sdl.SDLRunner;
 import std;
@@ -21,24 +21,25 @@ namespace fab {
 			initCaret(this->hb->x, this->hb->y);
 			UITextInput::onSizeUpdated();
 		}
+
 		UITextInput(FWindow& window, uptr<Hitbox>&& hb) :
 			UITextInput(window, std::move(hb), window.props.defaultPanel(), window.props.fontRegular()) {}
 
-		inline UITextInput& setOnBufferUpdate(const func<void(strv)>& onBufferUpdateCallback) { return this->onBufferUpdateCallback = onBufferUpdateCallback, * this; }
+		inline UITextInput& setOnBufferUpdate(const func<void(strv)>& onBufferUpdateCallback) { return this->onBufferUpdateCallback = onBufferUpdateCallback, *this; }
 		inline UITextInput& setOnBufferUpdate(func<void(strv)>&& onBufferUpdateCallback) { return this->onBufferUpdateCallback = move(onBufferUpdateCallback), *this; }
 		inline UITextInput& setOnComplete(const func<void(strv)>& onComplete) { return this->onComplete = onComplete, *this; }
 		inline UITextInput& setOnComplete(func<void(strv)>&& onComplete) { return this->onComplete = move(onComplete), *this; }
 
 		void commit(strv text);
-		virtual void onSizeUpdated() override;
-		virtual void refreshDimensions() override;
-		virtual void renderImpl(BatchRenderPass& rp) override;
-		virtual void updateImpl() override;
+		void onSizeUpdated() override;
+		void refreshDimensions() override;
+		void renderImpl(BatchRenderPass& rp) override;
+		void updateImpl() override;
 	protected:
-		inline float getBasePosX() final override { return this->hb->x; }
-		inline float getBasePosY() final override { return this->hb->y; }
+		inline float getBasePosX() final { return this->hb->x; }
+		inline float getBasePosY() final { return this->hb->y; }
 		inline int getLimitWidth() override { return this->hb->w; }
-		inline strv getSourceText() final override { return resText;  }
+		inline str getSourceText() final { return resText; }
 
 		void clickLeftEvent() override;
 		void onBufferUpdated() override;
@@ -50,27 +51,23 @@ namespace fab {
 	};
 
 	// Commits the text and invokes the completion callback
-	void UITextInput::commit(strv text)
-	{
+	void UITextInput::commit(strv text) {
 		resText = text;
 		if (onComplete) {
 			onComplete(resText);
 		}
 	}
 
-	void UITextInput::onSizeUpdated()
-	{
+	void UITextInput::onSizeUpdated() {
 		initCaret(this->hb->x, this->hb->y);
 	}
 
-	void UITextInput::refreshDimensions()
-	{
+	void UITextInput::refreshDimensions() {
 		UIInteractable::refreshDimensions();
 		buffer.reload();
 	}
 
-	void UITextInput::renderImpl(BatchRenderPass& rp)
-	{
+	void UITextInput::renderImpl(BatchRenderPass& rp) {
 		UIInteractable::renderImpl(rp);
 		buffer.drawFull(rp, hb->x + win.renderScale(24), hb->y + hb->h * 0.25f);
 		if (sdl::runner::keyboardInputActive(this)) {
@@ -79,8 +76,7 @@ namespace fab {
 	}
 
 	// When clicking outside of the text input, commit whatever is in the input
-	void UITextInput::updateImpl()
-	{
+	void UITextInput::updateImpl() {
 		UIInteractable::updateImpl();
 		if (sdl::runner::keyboardInputActive(this) && sdl::runner::mouseIsLeftJustClicked() && !isHovered()) {
 			commit(buffer.getText());
@@ -89,24 +85,21 @@ namespace fab {
 	}
 
 	// Updates the display text and invokes the buffer change callback
-	void UITextInput::onBufferUpdated()
-	{
+	void UITextInput::onBufferUpdated() {
 		if (onBufferUpdateCallback) {
 			onBufferUpdateCallback(buffer.getText());
 		}
 	}
 
 	// When clicked while not focused, start the text input
-	void UITextInput::clickLeftEvent()
-	{
+	void UITextInput::clickLeftEvent() {
 		if (!sdl::runner::keyboardInputActive()) {
 			start();
 		}
 	}
 
 	// Enter will commit the current text, while Esc will revert any changes
-	void UITextInput::onKeyPress(int32 c)
-	{
+	void UITextInput::onKeyPress(int32 c) {
 		switch (c) {
 		case sdl::KEY_ENTER:
 		case sdl::KEY_RETURN:

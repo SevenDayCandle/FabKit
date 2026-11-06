@@ -679,7 +679,9 @@ namespace sdl::runner {
 		}
 	}
 
-	// Clean up SDL
+	/* Clean up SDL 
+	 * Ensure all FWindows, FTextureBlocks, FFonts, and FSounds have been disposed and/or deleted before calling this, as their destructors perform cleanup that expects the sdl runner to still be active
+	 */
 	export void quit() {
 		SDL_ReleaseGPUBuffer(device, vertexBuffer);
 		SDL_ReleaseGPUGraphicsPipeline(device, renderStandard);

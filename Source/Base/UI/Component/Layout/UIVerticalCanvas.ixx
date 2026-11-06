@@ -10,13 +10,13 @@ import fab.UIVerticalScrollbar;
 import fab.BatchRenderPass;
 
 namespace fab {
-	export template<c_ext<Hoverable> T = Hoverable> class UIVerticalCanvas : public UICanvas<T> {
+	export template <c_ext<Hoverable> T = Hoverable> class UIVerticalCanvas : public UICanvas<T> {
 	public:
-		UIVerticalCanvas(FWindow& window, uptr<Hitbox>&& hb, float scrollSpeed = 1): UICanvas<T>(window, move(hb)),
-			scrollSpeed(scrollSpeed),
-			scrollbar{ window, make_unique<ScaleHitbox>(window, hb->w * 0.93f / window.renderScale(), hb->y + hb->h * 0.05f / window.renderScale(), 48, hb->h * 0.9f / window.renderScale())},
-			baseOffsetY(hb->getOffPosY()) {
-			scrollbar.setOnScroll([this](float f) {reposition(f); });
+		UIVerticalCanvas(FWindow& window, uptr<Hitbox>&& hb, float scrollSpeed = 1) : UICanvas<T>(window, move(hb)),
+		                                                                              scrollSpeed(scrollSpeed),
+		                                                                              scrollbar{window, make_unique<ScaleHitbox>(window, hb->w * 0.93f / window.renderScale(), this->hb->y + this->hb->h * 0.05f / window.renderScale(), 48, this->hb->h * 0.9f / window.renderScale())},
+		                                                                              baseOffsetY(hb->getOffPosY()) {
+			scrollbar.setOnScroll([this](float f) { reposition(f); });
 		}
 
 		inline void scroll(float percent) { scrollbar.scroll(percent); }
@@ -35,27 +35,23 @@ namespace fab {
 		inline void reposition(float percent) { this->hb->setOffPosY(baseOffsetY - percent * scrollSpeed); }
 	};
 
-	template<c_ext<Hoverable> T> UIVerticalCanvas<T>& UIVerticalCanvas<T>::setScrollSpeed(float scrollSpeed)
-	{
+	template <c_ext<Hoverable> T> UIVerticalCanvas<T>& UIVerticalCanvas<T>::setScrollSpeed(float scrollSpeed) {
 		this->scrollSpeed = scrollSpeed;
 		reposition(scrollbar.getScroll());
 		return *this;
 	}
 
-	template<c_ext<Hoverable> T> void UIVerticalCanvas<T>::refreshDimensions()
-	{
+	template <c_ext<Hoverable> T> void UIVerticalCanvas<T>::refreshDimensions() {
 		UICanvas<T>::refreshDimensions();
 		scrollbar.refreshDimensions();
 	}
 
-	template<c_ext<Hoverable> T> void UIVerticalCanvas<T>::renderImpl(BatchRenderPass& rp)
-	{
+	template <c_ext<Hoverable> T> void UIVerticalCanvas<T>::renderImpl(BatchRenderPass& rp) {
 		UICanvas<T>::renderImpl(rp);
 		scrollbar.renderImpl(rp);
 	}
 
-	template<c_ext<Hoverable> T> void UIVerticalCanvas<T>::updateImpl()
-	{
+	template <c_ext<Hoverable> T> void UIVerticalCanvas<T>::updateImpl() {
 		UICanvas<T>::updateImpl();
 		scrollbar.updateImpl();
 	}

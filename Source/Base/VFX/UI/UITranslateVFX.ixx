@@ -5,7 +5,7 @@ import fab.FUtil;
 import fab.FWindow;
 import fab.Hoverable;
 import fab.VFX;
-import sdl.SDLHelpers; 
+import sdl.SDLHelpers;
 import fab.BatchRenderPass;
 import sdl.SDLRunner;
 import std;
@@ -13,28 +13,31 @@ import std;
 namespace fab {
 	export class UITranslateVFX : public CallbackVFX {
 	public:
-		UITranslateVFX(FWindow& window, Hoverable& image, float duration = 0.5f) : CallbackVFX(window, duration), ui(image), token(image.makeToken()), posXBegin(image.getHb()->x), posXEnd(image.getHb()->x), posYBegin(image.getHb()->y), posYEnd(image.getHb()->y) {}
-		UITranslateVFX(Hoverable& image, float duration = 0.5f) : CallbackVFX(image.win, duration), ui(image), token(image.makeToken()), posXBegin(image.getHb()->x), posXEnd(image.getHb()->x), posYBegin(image.getHb()->y), posYEnd(image.getHb()->y) {}
-		virtual ~UITranslateVFX() = default;
+		UITranslateVFX(FWindow& window, Hoverable& image, float duration = 0.5f) : CallbackVFX(window, duration), ui(image), posXBegin(image.getHb()->x), posXEnd(image.getHb()->x), posYBegin(image.getHb()->y), posYEnd(image.getHb()->y), token(image.makeToken()) {}
+		UITranslateVFX(Hoverable& image, float duration = 0.5f) : CallbackVFX(image.win, duration), ui(image), posXBegin(image.getHb()->x), posXEnd(image.getHb()->x), posYBegin(image.getHb()->y), posYEnd(image.getHb()->y), token(image.makeToken()) {}
+		~UITranslateVFX() override = default;
 
 		Hoverable& ui;
 
-		inline UITranslateVFX& setInterpClampExp(float ratio, float n) { return this->interpFunc = [n, ratio](float t, float d) {return VFX::clampExp(t, d * ratio, n); }, *this; }
-		inline UITranslateVFX& setInterpCubic() { return this->interpFunc = [](float t, float d) {return VFX::exp(t, d, 3); }, *this; }
-		inline UITranslateVFX& setInterpExp(float n) { return this->interpFunc = [n](float t, float d) {return VFX::exp(t, d, n); }, *this; }
+		inline UITranslateVFX& setInterpClampExp(float ratio, float n) { return this->interpFunc = [n, ratio](float t, float d) { return VFX::clampExp(t, d * ratio, n); }, *this; }
+		inline UITranslateVFX& setInterpCubic() { return this->interpFunc = [](float t, float d) { return VFX::exp(t, d, 3); }, *this; }
+		inline UITranslateVFX& setInterpExp(float n) { return this->interpFunc = [n](float t, float d) { return VFX::exp(t, d, n); }, *this; }
 		inline UITranslateVFX& setInterpFunc(const func<float(float, float)>& lerpFunc) { return this->interpFunc = lerpFunc, *this; }
+
 		inline UITranslateVFX& setMoveByOffset(float tOffX, float tOffY) {
 			return setMove(ui.getHb()->toRealPosX(tOffX), ui.getHb()->toRealPosY(tOffY));
 		}
+
 		inline UITranslateVFX& setMoveRelative(float x, float y) {
 			return setMove(ui.getHb()->x + x, ui.getHb()->y + y);
 		}
-		inline virtual void render(BatchRenderPass& rp) override {}
+
+		inline void render(BatchRenderPass& rp) override {}
 
 		UITranslateVFX& setMove(float x, float y);
-		virtual void dispose() override;
-		virtual bool tickUpdate() override;
-		virtual void update() override;
+		void dispose() override;
+		bool tickUpdate() override;
+		void update() override;
 	protected:
 		float posXBegin;
 		float posXEnd;
@@ -58,7 +61,7 @@ namespace fab {
 
 	bool UITranslateVFX::tickUpdate() {
 		if (!token) {
-			dispose();
+			CallbackVFX::dispose();
 			return true;
 		}
 		return CallbackVFX::tickUpdate();

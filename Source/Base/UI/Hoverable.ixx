@@ -8,6 +8,7 @@ import std;
 namespace fab {
 	export class Hoverable : public FWindow::Element {
 	public:
+		// A "proof-of-life" that VFX can use to check if the Hoverable is still alive before acting on it
 		class Token {
 		public:
 			~Token() {

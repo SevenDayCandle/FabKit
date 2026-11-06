@@ -125,9 +125,9 @@ namespace fab {
 		bool queuedCloseScreen;
 		deque<uptr<Element>> screens;
 		deque<uptr<Element>> overlays;
-		Element* queuedCloseOverlay;
-		Element* tipBatch;
-		FWindow* parent;
+		Element* queuedCloseOverlay = nullptr;
+		Element* tipBatch = nullptr;
+		FWindow* parent = nullptr;
 		sdl::Matrix4x4 projection;
 		sdl::Window* window;
 		int winH;

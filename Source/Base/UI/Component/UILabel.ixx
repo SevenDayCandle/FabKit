@@ -13,7 +13,7 @@ import fab.BatchRenderPass;
 namespace fab {
 	export class UILabel : public UIBase {
 	public:
-		UILabel(FWindow& window, uptr<Hitbox>&& hb, FFont& f, strv text = "") : UIBase(window, move(hb)), text(f, text, hb->w) {}
+		UILabel(FWindow& window, uptr<Hitbox>&& hb, FFont& f, strv text = "") : UIBase(window, move(hb)), text(f, text, this->hb->w) {}
 		~UILabel() override {}
 
 		inline UILabel& setColor(sdl::Color color) { return text.setColor(color), *this; }

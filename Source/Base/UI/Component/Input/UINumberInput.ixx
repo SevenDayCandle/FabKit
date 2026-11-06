@@ -48,7 +48,7 @@ namespace fab {
 
 		inline float getBasePosX() final { return this->hb->x; }
 		inline float getBasePosY() final { return this->hb->y; }
-		inline strv getSourceText() final { return futil::toString(val); }
+		inline str getSourceText() final { return futil::toString(val); }
 
 		inline void doOnComplete(int val) {
 			if (onComplete)

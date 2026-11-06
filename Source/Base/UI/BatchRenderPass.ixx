@@ -129,6 +129,7 @@ namespace fab {
 
 	void BatchRenderPass::start() {
 		buffer = sdl::runner::deviceMapTexTransferBuffer(true);
+		currentIndex = lastIndex = 0;
 	}
 
 	sdl::TexCoord BatchRenderPass::makeCoord(float u0, float v0, float u1, float v1) {

@@ -15,13 +15,16 @@ namespace fab {
 	export class TextSupplier : public sdl::IKeyInputListener {
 	public:
 		TextSupplier(FWindow& window, FFont& textFont) :
-			buffer(textFont, "", getLimitWidth()), fwindow(window) {}
+			buffer(textFont, "", getLimitWidth()), window(window) {}
 
 		TextSupplier(FWindow& window) :
 			TextSupplier(window, window.props.fontRegular()) {}
 
 		TextSupplier(TextSupplier&& other) noexcept = default;
-		~TextSupplier() override = default;
+
+		~TextSupplier() override {
+			window.keyboardInputStopRequest(this);
+		}
 
 		void onKeyPress(int32 c) override;
 		void onTextInput(const char* text) override;
@@ -45,21 +48,21 @@ namespace fab {
 
 		virtual float getBasePosX() = 0;
 		virtual float getBasePosY() = 0;
-		virtual strv getSourceText() = 0;
+		virtual str getSourceText() = 0;
 		virtual void onBufferUpdated() = 0;
 	private:
-		FWindow& fwindow;
+		FWindow& window;
 	};
 
 	// Resets buffer and releases text input
 	void TextSupplier::releaseBuffer() {
-		buffer.set(getSourceText(), sdl::COLOR_WHITE).reload();
-		fwindow.keyboardInputStopRequest(this);
+		buffer.setText(getSourceText()).setColor(sdl::COLOR_WHITE).reload();
+		window.keyboardInputStopRequest(this);
 	}
 
 	void TextSupplier::start() {
-		fwindow.keyboardInputStart(this);
-		buffer.set(getSourceText(), sdl::COLOR_LIME).reload();
+		window.keyboardInputStart(this);
+		buffer.setText(getSourceText()).setColor(sdl::COLOR_LIME).reload();
 		bufferPos = buffer.getTextLen();
 		updateCaretPos();
 	}
@@ -132,7 +135,7 @@ namespace fab {
 	}
 
 	void TextSupplier::updateCaretPos() {
-		caretPosX = getBasePosX() + fwindow.renderScale(9) + buffer.getFont()->measureW(buffer.getText().substr(0, bufferPos));
+		caretPosX = getBasePosX() + window.renderScale(9) + buffer.getFont()->measureW(buffer.getText().substr(0, bufferPos));
 		caretPosY = getBasePosY();
 	}
 }
