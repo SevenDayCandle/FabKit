@@ -13,8 +13,8 @@ import fab.UIEntry;
 import fab.UIInteractable;
 import fab.UISelectorList;
 import fab.UIInteractable;
-import sdl.SDLHelpers; 
-import fab.BatchRenderPass; 
+import sdl.SDLHelpers;
+import fab.BatchRenderPass;
 import sdl.SDLRunner;
 import std;
 
@@ -22,17 +22,19 @@ namespace fab {
 	export template <typename T> class UIDropdown : public UIInteractable {
 	public:
 		UIDropdown(FWindow& window, uptr<Hitbox>&& hb, uptr<UISelectorList<T>> menu,
-			IDrawable& image, IDrawable& arrow, IDrawable& clear,
-			FFont& textFont, func<str(EntryView<T>&)>& buttonLabelFunc = {}) :
-			UIInteractable(window, move(hb), image), text(textFont),
-			menu(move(menu)), buttonLabelFunc(buttonLabelFunc), arrow(arrow), clear(clear) {
+		           IDrawable& image, IDrawable& arrow, IDrawable& clear,
+		           FFont& textFont, func<str(EntryView<T>&)>& buttonLabelFunc = {}) :
+			UIInteractable(window, move(hb), image), menu(move(menu)),
+			arrow(arrow), clear(clear), text(textFont), buttonLabelFunc(buttonLabelFunc) {
 			init();
 		}
+
 		UIDropdown(FWindow& window, uptr<Hitbox>&& hb, uptr<UISelectorList<T>> menu, func<str(EntryView<T>&)>& buttonLabelFunc = {}) :
 			UIDropdown(window, move(hb), move(menu),
-				window.props.defaultPanel(), window.props.defaultArrowSmall(), window.props.defaultClear(),
-				window.props.fontRegular(), buttonLabelFunc) {}
-		UIDropdown(UIDropdown&& other) noexcept : UIInteractable(other.win, move(other.hb), *other.image), text(move(other.text)), menu(move(other.menu)), buttonLabelFunc(move(other.buttonLabelFunc)), arrow(other.arrow), clear(other.clear) {
+			           window.props.defaultPanel(), window.props.defaultArrowSmall(), window.props.defaultClear(),
+			           window.props.fontRegular(), buttonLabelFunc) {}
+
+		UIDropdown(UIDropdown&& other) noexcept : UIInteractable(other.win, move(other.hb), *other.image), menu(move(other.menu)), arrow(other.arrow), clear(other.clear), text(move(other.text)), buttonLabelFunc(move(other.buttonLabelFunc)) {
 			init();
 		};
 
@@ -41,14 +43,14 @@ namespace fab {
 		inline bool isOpen() const { return proxy != nullptr; }
 		inline int selectedSize() const { return menu->selectedSize(); }
 		inline int size() { return menu->size(); }
-		inline UIDropdown& setItemFont(const FFont& itemFont) { return menu->setItemFont(itemFont), * this; }
-		inline UIDropdown& setMaxRows(int rows) { return menu->setMaxRows(rows), * this; }
-		inline UIDropdown& setOnChange(const func<void(EntryView<T>&)>& onChange) { return menu->setOnChange(onChange), * this; }
-		inline UIDropdown& setOnChange(func<void(EntryView<T>&)>&& onChange) { return menu->setOnChange(move(onChange)), * this; }
+		inline UIDropdown& setItemFont(const FFont& itemFont) { return menu->setItemFont(itemFont), *this; }
+		inline UIDropdown& setMaxRows(int rows) { return menu->setMaxRows(rows), *this; }
+		inline UIDropdown& setOnChange(const func<void(EntryView<T>&)>& onChange) { return menu->setOnChange(onChange), *this; }
+		inline UIDropdown& setOnChange(func<void(EntryView<T>&)>&& onChange) { return menu->setOnChange(move(onChange)), *this; }
 		inline UIDropdown& setOnOpen(const func<void()>& onOpen) { return this->onOpen = onOpen, *this; }
 		inline UIDropdown& setOnOpen(func<void()>&& onOpen) { return this->onOpen = move(onOpen), *this; }
-		inline UIDropdown& setSelectionLimit(int rows) { return menu->setSelectionLimit(rows), * this; }
-		inline UIDropdown& setSelectionMin(int rows) { return menu->setSelectionMin(rows), * this; }
+		inline UIDropdown& setSelectionLimit(int rows) { return menu->setSelectionLimit(rows), *this; }
+		inline UIDropdown& setSelectionMin(int rows) { return menu->setSelectionMin(rows), *this; }
 		inline vec<const T*> getAllItemsAsList() { return menu->toVec(); }
 		inline vec<const T*> getSelectedItemsAsList() { return menu->getSelectedItemsAsList(); }
 		inline EntryView<T>& getAllItems() { return menu->getAllItems(); }
@@ -81,11 +83,11 @@ namespace fab {
 		template <c_varg<T>... Args> UIDropdown& setItems(Args&&... items);
 		template <c_varg<T*>... Args> UIDropdown& setItems(Args&&... items);
 		void forceClosePopup();
-		virtual void onSizeUpdated() override;
+		void onSizeUpdated() override;
 		virtual void openPopup();
-		virtual void refreshDimensions() override;
-		virtual void renderImpl(BatchRenderPass& rp) override;
-		virtual void updateImpl() override;
+		void refreshDimensions() override;
+		void renderImpl(BatchRenderPass& rp) override;
+		void updateImpl() override;
 		virtual void unsetProxy();
 
 		inline static UIDropdown multiList(FWindow& window, uptr<Hitbox>&& hb, func<str(const T&)> labelFunc = futil::toString<T>, func<str(EntryView<T>&)> buttonLabelFunc = {}) {
@@ -98,7 +100,6 @@ namespace fab {
 
 		static UIDropdown multiList(FWindow& window, uptr<Hitbox>&& hb, func<str(const T&)> labelFunc, func<str(EntryView<T>&)> buttonLabelFunc, FFont& itemFont, FFont& textFont, IDrawable& background, IDrawable& image, IDrawable& arrow, IDrawable& clear);
 		static UIDropdown singleList(FWindow& window, uptr<Hitbox>&& hb, func<str(const T&)> labelFunc, func<str(EntryView<T>&)> buttonLabelFunc, FFont& itemFont, FFont& textFont, IDrawable& background, IDrawable& image, IDrawable& arrow, IDrawable& clear);
-
 	protected:
 		IDrawable& arrow;
 		IDrawable& clear;
@@ -106,14 +107,14 @@ namespace fab {
 		TextDrawable text;
 
 		str getButtonText(EntryView<T>& items);
-		virtual void clickLeftEvent() override;
+		void clickLeftEvent() override;
 		virtual inline void onChangeItems() {}
 		virtual void onSelectionUpdate(EntryView<T>& items);
 	private:
 		func<str(EntryView<T>&)> buttonLabelFunc;
 		func<void()> onClose;
 		func<void()> onOpen;
-		FWindow::Element* proxy;
+		FWindow::Element* proxy = nullptr;
 
 		inline bool canClear() { return menu->getMinSelections() < 1; }
 
@@ -130,30 +131,29 @@ namespace fab {
 		void update() override;
 	};
 
-	template<typename T> void UIDropdown<T>::forceClosePopup() {
+	template <typename T> void UIDropdown<T>::forceClosePopup() {
 		if (proxy != nullptr) { this->win.closeOverlay(proxy); }
 	}
 
-	template<typename T> void UIDropdown<T>::refreshDimensions() {
+	template <typename T> void UIDropdown<T>::refreshDimensions() {
 		UIInteractable::refreshDimensions();
 		text.reload();
 		this->menu->refreshDimensions();
 	}
 
-	template<typename T> void UIDropdown<T>::unsetProxy() {
+	template <typename T> void UIDropdown<T>::unsetProxy() {
 		proxy = nullptr;
 		if (onClose) {
 			onClose();
 		}
 	}
 
-	template<typename T> void UIDropdown<T>::onSizeUpdated()
-	{
+	template <typename T> void UIDropdown<T>::onSizeUpdated() {
 		arrowRect.w = arrowRect.h = hb->h * 0.5f;
 	}
 
 	// When opened, move the menu directly below this button, unless there isn't enough room (in which case it should appear above this button)
-	template<typename T> void UIDropdown<T>::openPopup() {
+	template <typename T> void UIDropdown<T>::openPopup() {
 		int bottom = hb->y + hb->h;
 		if (bottom + menu->hb->h > win.getH()) {
 			menu->hb->setRealPos(hb->x, hb->y - menu->hb->h);
@@ -171,7 +171,7 @@ namespace fab {
 		}
 	}
 
-	template<typename T> void UIDropdown<T>::renderImpl(BatchRenderPass& rp) {
+	template <typename T> void UIDropdown<T>::renderImpl(BatchRenderPass& rp) {
 		UIInteractable::renderImpl(rp);
 		if (this->selectedSize() > 0 && this->canClear()) {
 			clear.draw(rp, arrowRect, scaleX, scaleY, rotation, &this->UIImage::color);
@@ -182,27 +182,25 @@ namespace fab {
 		text.drawFull(rp, hb->x + win.renderScale(24), hb->y + hb->h * 0.25f);
 	}
 
-	template<typename T> void UIDropdown<T>::updateImpl() {
+	template <typename T> void UIDropdown<T>::updateImpl() {
 		UIInteractable::updateImpl();
 		arrowRect.x = hb->x + hb->w - arrowRect.w * 1.5f;
 		arrowRect.y = hb->y + hb->h * 0.25f;
 	}
 
 	// Updates the text shown on the button by default, this may be overriden in derivative types
-	template<typename T> void UIDropdown<T>::onSelectionUpdate(EntryView<T>& items) {
+	template <typename T> void UIDropdown<T>::onSelectionUpdate(EntryView<T>& items) {
 		this->text.setText(getButtonText(items));
 	}
 
-	template<typename T> void UIDropdown<T>::init()
-	{
+	template <typename T> void UIDropdown<T>::init() {
 		this->menu->setOnSelectionUpdate([this](EntryView<T>& items) { this->onSelectionUpdate(items); });
 		this->menu->hb->setRealPos(hb->x, hb->y);
 		UIDropdown<T>::onSizeUpdated();
 	}
 
-	template<typename T> UIDropdown<T> UIDropdown<T>::multiList(
-		FWindow& window, uptr<Hitbox>&& hb, func<str(const T&)> labelFunc, func<str(EntryView<T>&)> buttonLabelFunc, FFont& itemFont, FFont& textFont, IDrawable& background, IDrawable& image, IDrawable& arrow, IDrawable& clear)
-	{
+	template <typename T> UIDropdown<T> UIDropdown<T>::multiList(
+		FWindow& window, uptr<Hitbox>&& hb, func<str(const T&)> labelFunc, func<str(EntryView<T>&)> buttonLabelFunc, FFont& itemFont, FFont& textFont, IDrawable& background, IDrawable& image, IDrawable& arrow, IDrawable& clear) {
 		Hitbox& ref = *hb;
 		return UIDropdown<T>(
 			window,
@@ -216,9 +214,8 @@ namespace fab {
 		);
 	}
 
-	template<typename T> UIDropdown<T> UIDropdown<T>::singleList(
-		FWindow& window, uptr<Hitbox>&& hb, func<str(const T&)> labelFunc, func<str(EntryView<T>&)> buttonLabelFunc, FFont& itemFont, FFont& textFont, IDrawable& background, IDrawable& image, IDrawable& arrow, IDrawable& clear)
-	{
+	template <typename T> UIDropdown<T> UIDropdown<T>::singleList(
+		FWindow& window, uptr<Hitbox>&& hb, func<str(const T&)> labelFunc, func<str(EntryView<T>&)> buttonLabelFunc, FFont& itemFont, FFont& textFont, IDrawable& background, IDrawable& image, IDrawable& arrow, IDrawable& clear) {
 		Hitbox& ref = *hb;
 		return UIDropdown<T>(
 			window,
@@ -234,18 +231,17 @@ namespace fab {
 
 	// The text on the dropdown should reflect the contents of the selected menu items.
 	// If no button label function is set, this will default to joining the string representations of each entry. If this text is too long, the displayed text will instead show the number of items selected
-	template<typename T> str UIDropdown<T>::getButtonText(EntryView<T>& items)
-	{
+	template <typename T> str UIDropdown<T>::getButtonText(EntryView<T>& items) {
 		if (buttonLabelFunc) {
 			return buttonLabelFunc(items);
 		}
 		else {
-			return (futil::joinStrMap(", ", items, [](UIEntry<T>& entry) {return entry.getText(); }));
+			return (futil::joinStrMap(", ", items, [](UIEntry<T>& entry) { return entry.getText(); }));
 		}
 	}
 
 	// When clicked, open the menu if closed. Otherwise, dispose the menu
-	template<typename T> void UIDropdown<T>::clickLeftEvent() {
+	template <typename T> void UIDropdown<T>::clickLeftEvent() {
 		if (this->selectedSize() > 0 && sdl::runner::mouseGetX() >= arrowRect.x && this->canClear()) {
 			clearSelection();
 		}
@@ -257,60 +253,52 @@ namespace fab {
 		}
 	}
 
-	template<typename T> template<c_itr<T> Iterable> UIDropdown<T>& UIDropdown<T>::addItems(const Iterable& items)
-	{
+	template <typename T> template <c_itr<T> Iterable> UIDropdown<T>& UIDropdown<T>::addItems(const Iterable& items) {
 		this->menu->addItems(items);
 		onChangeItems();
 		return *this;
 	}
 
-	template<typename T> template<c_itr<T*> Iterable> UIDropdown<T>& UIDropdown<T>::addItems(const Iterable& items)
-	{
-		this->menu->addItems(items);
-		onChangeItems();
-		return *this;
-	}
-
-
-	template<typename T> template<c_varg<T> ...Args> UIDropdown<T>& UIDropdown<T>::addItems(Args&&... items)
-	{
+	template <typename T> template <c_itr<T*> Iterable> UIDropdown<T>& UIDropdown<T>::addItems(const Iterable& items) {
 		this->menu->addItems(items);
 		onChangeItems();
 		return *this;
 	}
 
 
-	template<typename T> template<c_varg<T*> ...Args> UIDropdown<T>& UIDropdown<T>::addItems(Args&&... items)
-	{
+	template <typename T> template <c_varg<T> ...Args> UIDropdown<T>& UIDropdown<T>::addItems(Args&&... items) {
 		this->menu->addItems(items);
 		onChangeItems();
 		return *this;
 	}
 
-	template<typename T> template<c_itr<T> Iterable> UIDropdown<T>& UIDropdown<T>::setItems(const Iterable& items)
-	{
+
+	template <typename T> template <c_varg<T*> ...Args> UIDropdown<T>& UIDropdown<T>::addItems(Args&&... items) {
+		this->menu->addItems(items);
+		onChangeItems();
+		return *this;
+	}
+
+	template <typename T> template <c_itr<T> Iterable> UIDropdown<T>& UIDropdown<T>::setItems(const Iterable& items) {
 		this->menu->setItems(items);
 		onChangeItems();
 		return *this;
 	}
 
-	template<typename T> template<c_itr<T*> Iterable> UIDropdown<T>& UIDropdown<T>::setItems(const Iterable& items)
-	{
+	template <typename T> template <c_itr<T*> Iterable> UIDropdown<T>& UIDropdown<T>::setItems(const Iterable& items) {
 		this->menu->setItems(items);
 		onChangeItems();
 		return *this;
 	}
 
-	template<typename T> template<c_varg<T> ...Args> UIDropdown<T>& UIDropdown<T>::setItems(Args&&... items)
-	{
+	template <typename T> template <c_varg<T> ...Args> UIDropdown<T>& UIDropdown<T>::setItems(Args&&... items) {
 		this->menu->addItems(items);
 		onChangeItems();
 		return *this;
 	}
 
 
-	template<typename T> template<c_varg<T*> ...Args> UIDropdown<T>& UIDropdown<T>::setItems(Args&&... items)
-	{
+	template <typename T> template <c_varg<T*> ...Args> UIDropdown<T>& UIDropdown<T>::setItems(Args&&... items) {
 		this->menu->addItems(items);
 		onChangeItems();
 		return *this;
@@ -323,7 +311,7 @@ namespace fab {
 	// When closed, unlink this from its menu
 	template <typename T> void UIDropdownProxy<T>::dispose() { dropdown.unsetProxy(); }
 
-	template<typename T> void UIDropdownProxy<T>::render(BatchRenderPass& rp) {
+	template <typename T> void UIDropdownProxy<T>::render(BatchRenderPass& rp) {
 		dropdown.menu->renderImpl(rp);
 	}
 
@@ -333,5 +321,4 @@ namespace fab {
 		dropdown.menu->updateImpl();
 		if ((sdl::runner::mouseIsLeftJustClicked() && !dropdown.menu->isHovered() && !dropdown.isHovered()) || sdl::runner::keyboardJustPressedEsc()) { this->win.closeOverlay(this); }
 	}
-
 }

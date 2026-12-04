@@ -18,7 +18,7 @@ namespace fab {
 		bool operator<(const KeyedItem<C>& other) const { return this->id < other.id; }
 		bool operator>(const KeyedItem<C>& other) const { return this->id > other.id; }
 		bool operator==(const KeyedItem<C>& other) const { return this == &other; }
-		std::filesystem::path operator/(const std::filesystem::path& other) const {return std::filesystem::path(id) / other;}
+		std::filesystem::path operator/(const std::filesystem::path& other) const { return std::filesystem::path(id) / other; }
 		friend std::ostream& operator<<(std::ostream& os, const KeyedItem& obj) { return os << obj.id; }
 		operator std::string_view() const { return id; }
 
@@ -37,6 +37,7 @@ namespace fab {
 				throw std::logic_error("Duplicate KeyedItem");
 			}
 		}
+
 		static std::map<std::string_view, C*>& registered() {
 			static std::map<std::string_view, C*> values;
 			return values;
@@ -44,14 +45,12 @@ namespace fab {
 	};
 
 	// Get every single instantiation of this class
-	template<typename C> auto KeyedItem<C>::all()
-	{
+	template <typename C> auto KeyedItem<C>::all() {
 		return registered() | std::views::values;
 	}
 
 	// Get every single instantiation of this class as a list
-	template<typename C> std::vector<C*> KeyedItem<C>::allAsList()
-	{
+	template <typename C> std::vector<C*> KeyedItem<C>::allAsList() {
 		const std::map<std::string_view, C*>& values = registered();
 		std::vector<C*> result;
 		for (const auto& pair : values) {
@@ -61,8 +60,7 @@ namespace fab {
 	}
 
 	// Get a particular instantation of this class matching the given id
-	template<typename C> C& KeyedItem<C>::forceGet(std::string_view name)
-	{
+	template <typename C> C& KeyedItem<C>::forceGet(std::string_view name) {
 		std::map<std::string_view, C*>& values = registered();
 		auto it = values.find(name);
 		if (it == values.end()) {
@@ -72,8 +70,7 @@ namespace fab {
 	}
 
 	// Get a particular instantation of this class matching the given id. Returns the provided value if not found
-	template<typename C> C* KeyedItem<C>::getOrDefault(std::string_view name, C* defaultValue)
-	{
+	template <typename C> C* KeyedItem<C>::getOrDefault(std::string_view name, C* defaultValue) {
 		std::map<std::string_view, C*>& values = registered();
 		auto it = values.find(name);
 		if (it == values.end()) {
@@ -83,12 +80,12 @@ namespace fab {
 	}
 
 	// Get every single instantiation of this class that passes the specified condition
-	template<typename C> template<typename Pred> auto KeyedItem<C>::findAll(Pred predicate) {
+	template <typename C> template <typename Pred> auto KeyedItem<C>::findAll(Pred predicate) {
 		return all() | std::views::filter(predicate);
 	}
 
 	// Get every single instantiation of this class that passes the specified condition as a list
-	template<typename C> template<typename Pred> std::vector<C*> KeyedItem<C>::findAllAsList(Pred predicate) {
+	template <typename C> template <typename Pred> std::vector<C*> KeyedItem<C>::findAllAsList(Pred predicate) {
 		const std::map<std::string_view, C*>& values = registered();
 		std::vector<C*> result;
 		for (const auto& pair : values) {

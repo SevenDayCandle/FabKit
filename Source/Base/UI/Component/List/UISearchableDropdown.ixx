@@ -39,7 +39,7 @@ namespace fab {
 		};
 
 		~UISearchableDropdown() override {
-			sdl::runner::keyboardInputStopRequest(this);
+			sdl::runner::keyboardInputStopRequest(&this->win, this);
 		}
 
 		inline float getBasePosX() final { return this->hb->x; }

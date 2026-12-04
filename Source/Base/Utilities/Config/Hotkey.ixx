@@ -29,8 +29,7 @@ namespace fab {
 		void reset();
 		void set(int key, int pad);
 
-		inline static str configPath() { return SDL_GetPrefPath(futil::FBC.data(), BASE_HOTKEY_FILE.data()); }
-
+		static str configPath();
 		static void commit();
 		static void reload();
 	private:
@@ -50,6 +49,14 @@ namespace fab {
 	void Hotkey::set(int key, int pad) {
 		this->key = key;
 		this->pad = pad;
+	}
+
+	// Get the configuration file path for this config
+	str Hotkey::configPath() {
+		auto prefPath = SDL_GetPrefPath(futil::FBC.data(), BASE_HOTKEY_FILE.data());
+		str fullPath = str(prefPath);
+		SDL_free(prefPath);
+		return fullPath;
 	}
 
 	// Save the contents of the hotkeys to an external file

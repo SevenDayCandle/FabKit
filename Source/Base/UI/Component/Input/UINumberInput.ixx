@@ -209,7 +209,7 @@ namespace fab {
 
 	void UINumberInput::modifyDuringInput(int val) {
 		valTemp = std::clamp(val, limMin, limMax);
-		buffer.set(std::to_string(valTemp), sdl::COLOR_LIME).reload();
+		buffer.setText(std::to_string(valTemp)).setColor(sdl::COLOR_LIME).reload();
 		if (onBufferUpdateCallback) {
 			onBufferUpdateCallback(valTemp);
 		}

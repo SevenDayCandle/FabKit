@@ -14,8 +14,8 @@ namespace fab {
 	public:
 		UIVerticalCanvas(FWindow& window, uptr<Hitbox>&& hb, float scrollSpeed = 1) : UICanvas<T>(window, move(hb)),
 		                                                                              scrollSpeed(scrollSpeed),
-		                                                                              scrollbar{window, make_unique<ScaleHitbox>(window, hb->w * 0.93f / window.renderScale(), this->hb->y + this->hb->h * 0.05f / window.renderScale(), 48, this->hb->h * 0.9f / window.renderScale())},
-		                                                                              baseOffsetY(hb->getOffPosY()) {
+		                                                                              scrollbar{window, make_unique<ScaleHitbox>(window, this->hb->w * 0.93f / window.renderScale(), this->hb->y + this->hb->h * 0.05f / window.renderScale(), 48, this->hb->h * 0.9f / window.renderScale())},
+		                                                                              baseOffsetY(this->hb->getOffPosY()) {
 			scrollbar.setOnScroll([this](float f) { reposition(f); });
 		}
 

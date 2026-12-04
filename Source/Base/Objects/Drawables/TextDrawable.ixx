@@ -26,7 +26,7 @@ namespace fab {
 		};
 
 		struct SetProps {
-			FFont* font;
+			FFont* font = nullptr;
 			opt<int> wrapW;
 			opt<str> text;
 			opt<sdl::Color> color;
@@ -42,7 +42,7 @@ namespace fab {
 		}
 
 		TextDrawable(const TextDrawable&) = delete;
-		TextDrawable(TextDrawable&& other) noexcept : font(other.font), sequence(std::exchange(other.sequence, nullptr)), textObj(std::exchange(other.textObj, nullptr)), wrapW(other.wrapW), text(other.text), color(other.color), colorOutline(other.colorOutline) {}
+		TextDrawable(TextDrawable&& other) noexcept : font(other.font), textH(other.textH), textW(other.textW), sequence(std::exchange(other.sequence, nullptr)), textObj(std::exchange(other.textObj, nullptr)), wrapW(other.wrapW), text(move(other.text)), color(move(other.color)), colorOutline(move(other.colorOutline)) {}
 		~TextDrawable() override { TextDrawable::dispose(); };
 
 		inline bool empty() const { return text.empty(); }

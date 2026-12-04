@@ -122,7 +122,7 @@ namespace fab {
 		void render();
 		void update();
 	private:
-		bool queuedCloseScreen;
+		bool queuedCloseScreen = false;
 		deque<uptr<Element>> screens;
 		deque<uptr<Element>> overlays;
 		Element* queuedCloseOverlay = nullptr;
@@ -351,19 +351,23 @@ namespace fab {
 
 		// Check if currently opened should dispose. If so, dispose all overlays and the screen, then reopen the last screen
 		if (queuedCloseScreen) {
+			tipBatch = nullptr;
+			activeElement = nullptr;
+
 			if (!screens.empty()) {
-				Element& screen = *screens.back();
-				screen.dispose();
-				screens.pop_back();
 				for (const uptr<Element>& overlay : overlays) {
 					overlay->dispose();
 				}
 				overlays.clear();
+
+				Element& screen = *screens.back();
+				screen.dispose();
+				screens.pop_back();
 				if (!screens.empty()) {
 					screens.back()->open();
 				}
 			}
-			activeElement = nullptr;
+
 			sdl::runner::keyboardInputStop(window);
 			queuedCloseOverlay = nullptr;
 			queuedCloseScreen = false;

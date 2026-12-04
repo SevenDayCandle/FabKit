@@ -47,7 +47,7 @@ namespace fab {
 		::SDL_GPUDepthStencilTargetInfo* depth;
 		::SDL_GPUGraphicsPipeline* lastPipeline = nullptr;
 		::SDL_GPUTexture* lastTexture = nullptr;
-		sdl::TexProps* buffer;
+		sdl::TexProps* buffer = nullptr;
 		vec<Entry> ledger;
 
 		void queueContents();
@@ -109,6 +109,7 @@ namespace fab {
 		}
 		buffer = sdl::runner::deviceMapTexTransferBuffer(true);
 		currentIndex = lastIndex = 0;
+		ledger.clear();
 	}
 
 	// Binds a pipeline if it was not already bound

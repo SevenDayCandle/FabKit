@@ -60,21 +60,21 @@ namespace fab {
 	// Get the x and y sizes of the given text written with this font
 	pair<int, int> FFont::measureDim(strv text) const {
 		pair<int, int> pair;
-		TTF_GetStringSize(font, text.data(), 0, &pair.first, &pair.second);
+		TTF_GetStringSize(font, text.data(), text.length(), &pair.first, &pair.second);
 		return pair;
 	}
 
 	// Get the x size of the given text written with this font
 	int FFont::measureH(strv text) const {
 		int w, h;
-		TTF_GetStringSize(font, text.data(), 0, &w, &h);
+		TTF_GetStringSize(font, text.data(), text.length(), &w, &h);
 		return h;
 	}
 
 	// Get the y size of the given text written with this font
 	int FFont::measureW(strv text) const {
 		int w, h;
-		TTF_GetStringSize(font, text.data(), 0, &w, &h);
+		TTF_GetStringSize(font, text.data(), text.length(), &w, &h);
 		return w;
 	}
 

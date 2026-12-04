@@ -75,7 +75,7 @@ namespace fab {
 		};
 
 		UIList(FWindow& window, uptr<Hitbox>&& hb, func<str(const T&)> labelFunc, FFont& itemFont, IDrawable& background, bool canAutosize = false) :
-			UIBase(window, move(hb)), canAutosize(canAutosize), background(background), itemFont(itemFont), labelFunc(move(labelFunc)) {}
+			UIBase(window, move(hb)), canAutosize(canAutosize), background(background), itemFont(&itemFont), labelFunc(move(labelFunc)) {}
 
 		UIList(FWindow& window, uptr<Hitbox>&& hb, func<str(const T&)> labelFunc = futil::toString<T>, bool canAutosize = false) :
 			UIList(window, move(hb), move(labelFunc), window.props.fontSmall(), window.props.defaultBackground(), canAutosize) {}
@@ -87,7 +87,7 @@ namespace fab {
 		inline bool empty() { return rows.empty(); }
 		inline ConstIterator begin() const { return ConstIterator(rows.cbegin()); }
 		inline ConstIterator end() const { return ConstIterator(rows.cend()); }
-		inline FFont& getItemFont() const { return itemFont; }
+		inline FFont* getItemFont() const { return itemFont; }
 		inline Iterator begin() { return Iterator(rows.begin()); }
 		inline Iterator end() { return Iterator(rows.end()); }
 		inline size_t size() const { return rows.size(); }
@@ -115,10 +115,10 @@ namespace fab {
 		bool canAutosize;
 		int activeRow = -1;
 		int maxRows = 15;
-		int topVisibleRowIndex;
+		int topVisibleRowIndex = 0;
 		sdl::Color backgroundColor = sdl::COLOR_STANDARD;
 		IDrawable& background;
-		FFont& itemFont;
+		FFont* itemFont;
 		func<str(const T&)> labelFunc;
 		vec<uptr<UIEntry<T>>> rows;
 
@@ -203,7 +203,7 @@ namespace fab {
 
 	// Updates the menu font used by rows. This will update existing rows to use the new font and will setRealSize the menu
 	template <typename T> UIList<T>& UIList<T>::setItemFont(const FFont& itemFont) {
-		this->itemFont = itemFont;
+		this->itemFont = &itemFont;
 		for (const uptr<UIEntry<T>>& row : rows) { row.setFont(itemFont); }
 		autosize();
 		return *this;

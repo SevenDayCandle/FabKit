@@ -76,7 +76,7 @@ namespace sdl {
 	export constexpr SDL_Scancode SCAN_BACKSPACE = SDL_SCANCODE_BACKSPACE;
 	export constexpr SDL_Scancode SCAN_DOWN = SDL_SCANCODE_DOWN;
 	export constexpr SDL_Scancode SCAN_ENTER = SDL_SCANCODE_KP_ENTER;
-	export constexpr SDL_Scancode SCAN_ESC = SDL_SCANCODE_ESCAPE;
+	export constexpr SDL_Scancode SCAN_ESCAPE = SDL_SCANCODE_ESCAPE;
 	export constexpr SDL_Scancode SCAN_LEFT = SDL_SCANCODE_LEFT;
 	export constexpr SDL_Scancode SCAN_RETURN = SDL_SCANCODE_RETURN;
 	export constexpr SDL_Scancode SCAN_RIGHT = SDL_SCANCODE_RIGHT;

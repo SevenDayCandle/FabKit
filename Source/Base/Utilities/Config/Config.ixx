@@ -91,7 +91,10 @@ namespace fab {
 
 	// Get the path to the file used to store this config's data
 	str Config::getConfigPath() const {
-		return SDL_GetPrefPath(futil::FBC.data(), id.c_str()) + str(BASE_CONFIG_FILE);
+		auto prefPath = SDL_GetPrefPath(futil::FBC.data(), id.c_str());
+		str fullPath = prefPath + str(BASE_CONFIG_FILE);
+		SDL_free(prefPath);
+		return fullPath;
 	}
 
 	// Get the mapped value for key

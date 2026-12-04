@@ -67,8 +67,8 @@ namespace sdl::runner {
 	export inline bool keyboardInputActive() { return kListener != nullptr; }
 	export inline bool keyboardInputActive(IKeyInputListener* listener) { return kListener == listener; }
 	export inline bool keyboardJustPressed(int pressed) { return key[pressed] && keyJust[pressed] && kListener == nullptr; } // Keyboard listeners should block regular keyboard input
-	export inline bool keyboardJustPressedEnter() { return keyboardJustPressed(SDLK_KP_ENTER) || keyboardJustPressed(SDLK_RETURN); }
-	export inline bool keyboardJustPressedEsc() { return keyboardJustPressed(SDLK_ESCAPE); }
+	export inline bool keyboardJustPressedEnter() { return keyboardJustPressed(SCAN_ENTER) || keyboardJustPressed(SCAN_RETURN); }
+	export inline bool keyboardJustPressedEsc() { return keyboardJustPressed(SCAN_ESCAPE); }
 	export inline bool keyboardPressed(int pressed) { return key[pressed] && kListener == nullptr; }
 	export inline bool mouseIsHovering(const RectF& rect) { return mousePosX >= rect.x && mousePosY >= rect.y && mousePosX < rect.x + rect.w && mousePosY < rect.y + rect.h; }
 	export inline bool mouseIsHovering(const RectI rect) { return mousePosX >= rect.x && mousePosY >= rect.y && mousePosX < rect.x + rect.w && mousePosY < rect.y + rect.h; }

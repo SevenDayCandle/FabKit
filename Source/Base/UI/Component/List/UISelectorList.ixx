@@ -16,6 +16,7 @@ import sdl.SDLHelpers;
 import fab.BatchRenderPass;
 import sdl.SDLRunner;
 import std;
+#include <limits>
 
 namespace fab {
 	constexpr int MARGIN = 16;
@@ -127,7 +128,7 @@ namespace fab {
 		UIMenuProxy(FWindow& window, UISelectorList<T>& menu) : Element(window), menu(menu) {}
 		UISelectorList<T>& menu;
 
-		inline void render(BatchRenderPass& rp) override { menu.renderImpl(&rp); };
+		inline void render(BatchRenderPass& rp) override { menu.renderImpl(rp); };
 
 		void dispose() override;
 		void update() override;
@@ -281,9 +282,7 @@ namespace fab {
 
 	// Returns the entries corresponding with the currently selected indices
 	template <typename T> vec<const T*> UISelectorList<T>::getSelectedItemsAsList() const {
-		vec<const T*> items(currentIndices.size());
-		for (int i : currentIndices) { items.push_back(&(this->rows[i]->item)); }
-		return items;
+		return futil::transform(currentIndices, [this](int i) { return &(this->rows[i]->item); });
 	}
 
 	// Create a proxy overlay for this menu that closes when you click outside of it

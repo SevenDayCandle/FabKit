@@ -19,7 +19,7 @@ namespace fab {
 	public:
 		FTexture(FTextureBlock& source, strv path) : FTextureBlock::Item(source), path(path) {}
 		FTexture(const FTexture&) = delete;
-		FTexture(FTexture&& other) noexcept : FTextureBlock::Item(move(other)), path(other.path) {}
+		FTexture(FTexture&& other) = delete;
 
 		inline float getHeight() const override { return source.getHeight(); }
 		inline float getWidth() const override { return source.getWidth(); }

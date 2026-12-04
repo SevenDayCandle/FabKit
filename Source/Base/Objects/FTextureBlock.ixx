@@ -20,7 +20,8 @@ namespace fab {
 		class Item : public ILoadable {
 		public:
 			Item(FTextureBlock& source) : index(source.freeIndex), source(source) {}
-			Item(Item&& other) noexcept : index(other.index), source(other.source) {}
+			Item(const Item&) = delete;
+			Item(Item&& other) = delete;
 			~Item() override = default;
 
 			operator bool() const { return loaded(); }
@@ -36,10 +37,7 @@ namespace fab {
 
 		FTextureBlock(int w, int h, int maxLength = DEFAULT_LENGTH) : texH(h), texW(w), loadables(std::max(1, maxLength)) {}
 		FTextureBlock(const FTextureBlock&) = delete;
-
-		FTextureBlock(FTextureBlock&& other) noexcept : texH(other.texH), texW(other.texW), texture(other.texture) {
-			other.texture = nullptr;
-		}
+		FTextureBlock(FTextureBlock&& other) = delete;
 
 		~FTextureBlock() override {
 			if (sdl::runner::enabled()) {
@@ -61,7 +59,6 @@ namespace fab {
 		void release(const FTextureBlock::Item* loadable) const;
 		void reload() const override;
 		void reload(SDL_GPUCopyPass* copyPass) const override;
-		void resize(int maxLength) const;
 		void setup() const;
 	protected:
 		const int texH = 0;
@@ -125,13 +122,12 @@ namespace fab {
 			return;
 		}
 
-		if (&loadable->source != this) {
-			sdl::logError("Tried to release loadable not belonging to this texture array");
-			return;
-		}
-
 		int index = loadable->index;
 		if (index >= 0 && index < loadables.size()) {
+			if (loadables[index].get() != loadable) {
+				sdl::logError("Loadable tried to release a loadable that was not itself at index %d", index);
+				return;
+			}
 			loadables[index] = nullptr;
 			if (index < freeIndex) {
 				freeIndex = index;
@@ -159,11 +155,6 @@ namespace fab {
 		}
 	}
 
-	void FTextureBlock::resize(int size) const {
-		loadables.resize(loadables.size());
-		reload();
-	}
-
 	void FTextureBlock::setup() const {
 		if (texture) {
 			sdl::runner::deviceReleaseTexture(texture);
@@ -179,11 +170,11 @@ namespace fab {
 		sdl::logCritical("Create texture array of size %d", texW * texH * 4);
 	}
 
-	// TODO take in any args required by T instead of forcing key
 	template <c_ext<FTextureBlock::Item> T, typename... Args> requires std::constructible_from<T, FTextureBlock&, Args&&...>
 	T& FTextureBlock::create(Args&&... args) {
 		if (freeIndex >= loadables.size()) {
-			resize(loadables.size() * 2); // TODO have a better way to resize, watch for failures
+			loadables.resize(std::max<size_t>(1, loadables.size() * 2)); // TODO have a better way to resize, watch for failures
+			reload();
 		}
 		loadables[freeIndex] = make_unique<T>(*this, forward<Args>(args)...);
 		T& item = static_cast<T&>(*loadables[freeIndex]);
