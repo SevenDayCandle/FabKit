@@ -39,7 +39,7 @@ namespace sdl {
 	SDL_GPUSampler* sampler;
 	SDL_GPUTransferBuffer* transferBuffer;
 	std::vector<MIX_Mixer*> mixers;
-	std::vector<MIX_Track*> tracks;
+	std::vector<std::vector<MIX_Track*>> tracks;
 	TTF_TextEngine* textEngine;
 	Uint64 delta;
 	Uint64 fpsLimit;
@@ -183,19 +183,12 @@ namespace sdl::runner {
 			SDL_LogCritical(SDL_LOG_CATEGORY_APPLICATION, "MIX_Init failed: %s", SDL_GetError());
 			return false;
 		}
-		MIX_Mixer* mixerSound = MIX_CreateMixerDevice(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, nullptr);
-		if (!mixerSound) {
-			SDL_LogCritical(SDL_LOG_CATEGORY_AUDIO, "Mixer Sound went derp: %s", getError());
-			return false;
-		}
-		mixers.push_back(mixerSound);
-		MIX_Mixer* mixerMusic = MIX_CreateMixerDevice(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, nullptr);
-		if (!mixerMusic) {
-			SDL_LogCritical(SDL_LOG_CATEGORY_AUDIO, "Mixer Sound went derp: %s", getError());
-			return false;
-		}
-		mixers.push_back(mixerMusic);
 
+		// Default mixers
+		int mixerSoundInd = registerMixer();
+		int mixerMusicInd = registerMixer();
+		MIX_Mixer* mixerSound = mixers[mixerSoundInd];
+		MIX_Mixer* mixerMusic = mixers[mixerMusicInd];
 
 		// Initialize driver
 		device = SDL_CreateGPUDevice(SDL_ShaderCross_GetHLSLShaderFormats(), true, renderer);
@@ -328,8 +321,11 @@ namespace sdl::runner {
 		MIX_Mixer* mixer = MIX_CreateMixerDevice(devid, spec);
 		if (!mixer) {
 			SDL_LogCritical(SDL_LOG_CATEGORY_AUDIO, "Mixer could not be created: %s", getError());
-			return false;
+			return -1;
 		}
+		mixers.push_back(mixer);
+		tracks.push_back({});
+		return mixers.size() - 1;
 	}
 
 	MIX_Audio* mixerLoadAudio(int index, const char* path, bool predecode) {
@@ -339,17 +335,17 @@ namespace sdl::runner {
 		return nullptr;
 	}
 
-	// Returns the first track that is available for playing sounds. If none are available, creates a new one
+	// Returns the first track that is available for playing sounds from the mixer at the given index. If none are available, creates a new one
 	MIX_Track* requestTrack(int index) {
 		if (index < mixers.size()) {
-			MIX_Mixer* mixer = mixers[index];
-			for (MIX_Track* track : tracks) {
+			for (MIX_Track* track : tracks[index]) {
 				if (!MIX_TrackPlaying(track)) {
 					return track;
 				}
 			}
+			MIX_Mixer* mixer = mixers[index];
 			MIX_Track* newTrack = MIX_CreateTrack(mixer);
-			tracks.push_back(newTrack);
+			tracks[index].push_back(newTrack);
 			return newTrack;
 		}
 		return nullptr;

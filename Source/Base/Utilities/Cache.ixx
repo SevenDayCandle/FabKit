@@ -27,9 +27,15 @@ namespace fab {
 	// Clear out the stored item
 	template <typename T> void Cache<T>::dispose() {
 		if (object != nullptr) {
-			delete object;
+			try {
+				delete object;
+				object = nullptr;
+			}
+			catch (...) {
+				object = nullptr;
+				throw;
+			}
 		}
-		object = nullptr;
 	}
 
 	// If the item was previously fetched, reload it. Does NOT fill in the object if it had not yet been fetched

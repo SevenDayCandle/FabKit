@@ -88,6 +88,10 @@ namespace fab {
 	}
 
 	void TextDrawable::drawCentered(BatchRenderPass& rp, float tX, float tY, float w, float h, float scX, float scY, float rotZ, const sdl::Color* tint, sdl::RenderMode pipeline) {
+		if (textW <= 0 || textH <= 0) {
+			return;
+		}
+
 		float glyphScaleX = scX * w / textW;
 		float glyphScaleY = scY * h / textH;
 
@@ -105,8 +109,8 @@ namespace fab {
 			*/
 			for (int i = 0; i < cur->num_vertices; i += 4) {
 				int br = i + 2;
-				float cX = 0.5 * (glyphScaleX * (xy[i].x + xy[br].x) - textW);
-				float cY = 0.5 * (-glyphScaleY * (xy[i].y + xy[br].y) - textH);
+				float cX = 0.5 * (glyphScaleX * (xy[i].x + xy[br].x) - glyphScaleX * textW);
+				float cY = 0.5 * (-glyphScaleY * (xy[i].y + xy[br].y) - glyphScaleY * textH);
 
 				float finalTX, finalTY;
 				if (rotZ != 0) {

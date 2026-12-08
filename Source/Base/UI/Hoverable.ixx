@@ -37,7 +37,7 @@ namespace fab {
 		private:
 			Token(Hoverable* source) : source(source) {}
 
-			Hoverable* source;
+			Hoverable* source = nullptr;
 			friend Hoverable;
 		};
 

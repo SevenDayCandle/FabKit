@@ -81,7 +81,7 @@ namespace fab {
 		FWindow(IController& props) : props(props) {}
 		virtual ~FWindow() = default;
 
-		Element* activeElement;
+		Element* activeElement = nullptr;
 		IController& props;
 
 		inline float fontScale() const noexcept { return props.fontScale(); }
@@ -374,6 +374,10 @@ namespace fab {
 		}
 		// Otherwise check if there is an overlay to be closed
 		else if (queuedCloseOverlay) {
+			// TODO smarter way to see if tipBatch/activeElement belonged to the overlay or a subelement of it
+			tipBatch = nullptr;
+			activeElement = nullptr;
+
 			while (!overlays.empty()) {
 				FWindow::Element* overlay = overlays.back().get();
 				overlay->dispose();
