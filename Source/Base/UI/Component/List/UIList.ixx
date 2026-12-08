@@ -87,7 +87,7 @@ namespace fab {
 		inline bool empty() { return rows.empty(); }
 		inline ConstIterator begin() const { return ConstIterator(rows.cbegin()); }
 		inline ConstIterator end() const { return ConstIterator(rows.cend()); }
-		inline FFont* getItemFont() const { return itemFont; }
+		inline FFont& getItemFont() const { return *itemFont; }
 		inline Iterator begin() { return Iterator(rows.begin()); }
 		inline Iterator end() { return Iterator(rows.end()); }
 		inline size_t size() const { return rows.size(); }
