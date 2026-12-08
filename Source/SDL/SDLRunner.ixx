@@ -187,8 +187,14 @@ namespace sdl::runner {
 		// Default mixers
 		int mixerSoundInd = registerMixer();
 		int mixerMusicInd = registerMixer();
-		MIX_Mixer* mixerSound = mixers[mixerSoundInd];
-		MIX_Mixer* mixerMusic = mixers[mixerMusicInd];
+		if (mixerSoundInd != MIXER_SOUND) {
+			SDL_LogCritical(SDL_LOG_CATEGORY_APPLICATION, "Unexpected index for mixerSoundInd: %d", mixerSoundInd);
+			return false;
+		}
+		if (mixerMusicInd != MIXER_MUSIC) {
+			SDL_LogCritical(SDL_LOG_CATEGORY_APPLICATION, "Unexpected index for mixerMusicInd: %d", mixerMusicInd);
+			return false;
+		}
 
 		// Initialize driver
 		device = SDL_CreateGPUDevice(SDL_ShaderCross_GetHLSLShaderFormats(), true, renderer);
